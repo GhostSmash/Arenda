@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <meta name="theme-color" content="#000000">
+    <title>Аренда - 3D Хоррор</title>
+
+    <!-- Стили интерфейса -->
+    <link rel="stylesheet" href="style.css">
+
+    <!-- Подключаем Three.js и загрузчик GLTF-моделей (та же версия r128, UMD-сборка) -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/GLTFLoader.js"></script>
+</head>
+<body>
+
+    <!-- Экран-заглушка: требуем поворот в горизонтальное положение на мобилках -->
+    <div id="rotate-screen">
+        <div id="rotate-icon">📱</div>
+        <h2>ПОВЕРНИТЕ ТЕЛЕФОН</h2>
+        <p>Игра доступна только в горизонтальной ориентации экрана</p>
+    </div>
+
+    <!-- Экран загрузки моделей и текстур (assets/) перед стартом -->
+    <div id="loading-screen">
+        <div id="loading-title">ЗАГРУЗКА...</div>
+        <div id="loading-bar-track">
+            <div id="loading-bar-fill"></div>
+        </div>
+    </div>
+
+    <div id="ui-layer">
+        <div id="crosshair"></div>
+        <div id="interaction-hint">ЛКМ - Взаимодействовать</div>
+    </div>
+
+    <!-- Виртуальные элементы управления для сенсорных экранов -->
+    <div id="touch-controls">
+        <!-- Джойстик перемещения (левая часть экрана) -->
+        <div id="joystick-zone">
+            <div id="joystick-base">
+                <div id="joystick-stick"></div>
+            </div>
+        </div>
+
+        <!-- Кнопка паузы -->
+        <button id="btn-touch-pause" class="touch-btn touch-btn-pause" aria-label="Пауза">
+            <span class="pause-icon"><span></span><span></span></span>
+        </button>
+
+        <!-- Кнопка взаимодействия (замена ЛКМ) -->
+        <button id="btn-touch-action" class="touch-btn touch-btn-action" aria-label="Действие">
+            <span class="action-icon"></span>
+        </button>
+    </div>
+
+    <div id="note-ui">
+        <b>ПРАВИЛА ПРОЖИВАНИЯ:</b><br><br>
+        1. Если телевизор включился сам — <b>немедленно прячьтесь в шкаф</b>. Он не любит, когда его игнорируют.<br>
+        2. Если стучат в окно — <b>не смотрите туда</b>. Отвернитесь и ждите, пока они не уйдут.<br>
+        3. Если выбило пробки — <b>найдите щиток на стене в темноте</b> и включите свет. Темнота опасна.<br>
+        <i>Доживите до 06:00.</i>
+        <div id="note-close-hint">(нажмите, чтобы закрыть)</div>
+    </div>
+
+    <div id="blackout">Вы прячетесь в шкафу...</div>
+
+    <div id="start-screen">
+        <div id="start-bg-fog"></div>
+        <div class="title-wrap">
+            <h1 id="title-main"><span class="title-letter">А</span><span class="title-letter">Р</span><span class="title-letter">Е</span><span class="title-letter">Н</span><span class="title-letter">Д</span><span class="title-letter">А</span></h1>
+            <div class="title-sub">КВАРТИРА №13</div>
+        </div>
+        <p>Квартира за копейки. Жаль, что в договоре не указано, кто приходит по ночам...</p>
+        <button id="btn-start">
+            <span class="btn-text">Начать игру</span>
+        </button>
+        <div id="mobile-hint-text">Требуется горизонтальная ориентация экрана</div>
+    </div>
+
+    <div id="pause-screen">
+        <h2>ПАУЗА</h2>
+        <button id="btn-resume">Продолжить</button>
+    </div>
+
+    <div id="game-over-screen">
+        <canvas id="jumpscare-canvas"></canvas>
+        <h2>ВАС НАШЛИ</h2>
+        <button id="btn-restart" style="z-index: 1;">Попробовать снова</button>
+    </div>
+
+    <div id="win-screen">
+        <h2>ВЫ ДОЖИЛИ ДО УТРА</h2>
+        <p style="color: #442200; font-size: 1.5rem; margin-top: 20px;">Смена окончена.</p>
+        <button id="btn-restart-win" style="z-index: 1; margin-top: 30px;">Играть заново</button>
+    </div>
+
+    <!-- Игровая логика -->
+    <script src="main.js"></script>
+</body>
+</html>
