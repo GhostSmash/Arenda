@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <meta name="theme-color" content="#000000">
+    <title>Аренда - 3D Хоррор</title>
+
+    <link rel="icon" type="image/svg+xml" href="./favicon.svg">
+  <script type="module" crossorigin src="./assets/index-Cz38L9Ui.js"></script>
+  <link rel="stylesheet" crossorigin href="./assets/index-D0AaJ3Zt.css">
+</head>
+<body>
+
+    <!-- Экран-заглушка: требуем поворот в горизонтальное положение на мобилках -->
+    <div id="rotate-screen">
+        <div id="rotate-icon">📱</div>
+        <h2 data-i18n="rotate_title">ПОВЕРНИТЕ ТЕЛЕФОН</h2>
+        <p data-i18n="rotate_text">Игра доступна только в горизонтальной ориентации экрана</p>
+    </div>
+
+    <div id="ui-layer">
+        <div id="crosshair"></div>
+        <div id="interaction-hint"></div>
+    </div>
+
+    <!-- Игровой HUD: часы смены и подсказка события -->
+    <div id="game-hud">
+        <div id="hud-time">00:00</div>
+        <div id="hud-objective" data-i18n="hud_objective">Дожить до 06:00</div>
+    </div>
+    <div id="event-hint"></div>
+
+    <!-- Виртуальные элементы управления для сенсорных экранов -->
+    <div id="touch-controls">
+        <div id="joystick-zone">
+            <div id="joystick-base">
+                <div id="joystick-stick"></div>
+            </div>
+        </div>
+        <button id="btn-touch-pause" class="touch-btn touch-btn-pause" aria-label="Пауза">
+            <span class="pause-icon"></span>
+        </button>
+        <button id="btn-touch-action" class="touch-btn touch-btn-action" aria-label="Действие">
+            <span class="action-icon"></span>
+        </button>
+    </div>
+
+    <!-- Записка на столе — видна только пока игрок стоит рядом со столом -->
+    <div id="note-ui">
+        <div class="note-scrawl">
+            <span class="scrawl-line" data-i18n="rules_line1">Он везде.</span>
+            <span class="scrawl-line" data-i18n="rules_line2">Он рядом.</span>
+            <span class="scrawl-line" data-i18n="rules_line3">Берегись его.</span>
+        </div>
+        <div class="note-divider"></div>
+        <div class="note-rules-text">
+            <span data-i18n="rules_tv"></span><br><br>
+            <span data-i18n="rules_window"></span><br><br>
+            <span data-i18n="rules_fuse"></span>
+        </div>
+        <div id="note-close-hint" data-i18n="note_close_hint">(нажмите, чтобы закрыть)</div>
+    </div>
+
+    <!-- Оверлей вида из-под кровати: тёмная рамка с ножками по краям, узкий обзор -->
+    <div id="hide-view-bed">
+        <div class="bed-frame-top"></div>
+        <div class="bed-leg bed-leg-l"></div>
+        <div class="bed-leg bed-leg-r"></div>
+    </div>
+
+    <!-- Оверлей вида из шкафа: узкая щель между приоткрытых дверей -->
+    <div id="hide-view-wardrobe">
+        <div class="wardrobe-panel wardrobe-panel-l"></div>
+        <div class="wardrobe-panel wardrobe-panel-r"></div>
+    </div>
+
+    <!-- Полноэкранное затемнение для сценарных переходов -->
+    <div id="screen-fade"></div>
+
+    <!-- ================= ГЛАВНОЕ МЕНЮ ================= -->
+    <div id="start-screen">
+        <div id="start-bg-fog"></div>
+
+        <button id="btn-fullscreen" class="icon-btn" aria-label="Fullscreen">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"/>
+            </svg>
+        </button>
+
+        <div class="title-wrap">
+            <h1 id="title-main"><span class="title-letter">А</span><span class="title-letter">Р</span><span class="title-letter">Е</span><span class="title-letter">Н</span><span class="title-letter">Д</span><span class="title-letter">А</span></h1>
+            <div class="title-sub" data-i18n="subtitle">КВАРТИРА №13</div>
+        </div>
+
+        <div id="main-menu-buttons">
+            <button id="btn-play" class="menu-btn" data-i18n="menu_play">Играть</button>
+            <button id="btn-open-settings" class="menu-btn" data-i18n="menu_settings">Настройки</button>
+            <button id="btn-open-rules" class="menu-btn" data-i18n="menu_rules">Правила</button>
+        </div>
+    </div>
+
+    <!-- ================= ЭКРАН ПРАВИЛ (после "Играть") ================= -->
+    <div id="rules-screen">
+        <div id="rules-loading-spinner" class="corner-spinner"></div>
+        <h2 data-i18n="rules_title">ПРАВИЛА ИГРЫ</h2>
+        <ul class="rules-list">
+            <li data-i18n="rules_tv"></li>
+            <li data-i18n="rules_window"></li>
+            <li data-i18n="rules_fuse"></li>
+            <li data-i18n="rules_visit"></li>
+        </ul>
+        <div class="rules-goal" data-i18n="rules_goal">Доживите до 06:00.</div>
+
+        <div id="rules-controls-preview">
+            <div id="rules-controls-pc">
+                <div class="key-row">
+                    <span class="key-cap">W</span>
+                </div>
+                <div class="key-row">
+                    <span class="key-cap">A</span><span class="key-cap">S</span><span class="key-cap">D</span>
+                </div>
+                <div class="mouse-hint">
+                    <div class="mouse-icon"></div>
+                    <span>ЛКМ — взаимодействие</span>
+                </div>
+            </div>
+            <div id="rules-controls-mobile">
+                <div class="control-preview-item">
+                    <div class="preview-joystick-base"><div class="preview-joystick-stick"></div></div>
+                    <span class="control-preview-label" data-i18n="rules_control_move">Движение</span>
+                </div>
+                <div class="control-preview-item">
+                    <div class="preview-action-btn"><span class="action-icon"></span></div>
+                    <span class="control-preview-label" data-i18n="rules_control_action">Действие</span>
+                </div>
+            </div>
+        </div>
+
+        <button id="btn-rules-continue" class="menu-btn" data-i18n="rules_continue">Продолжить</button>
+    </div>
+
+    <!-- ================= НАСТРОЙКИ ================= -->
+    <div id="settings-screen">
+        <h2 data-i18n="settings_title">НАСТРОЙКИ</h2>
+
+        <div class="settings-section">
+            <h3 data-i18n="settings_display">Экран</h3>
+            <div class="settings-row">
+                <span data-i18n="settings_quality">Качество графики</span>
+                <div class="segmented-control" id="quality-control">
+                    <button data-value="low" data-i18n="settings_quality_low">Низкое</button>
+                    <button data-value="medium" data-i18n="settings_quality_medium">Среднее</button>
+                    <button data-value="high" data-i18n="settings_quality_high">Высокое</button>
+                </div>
+            </div>
+            <div class="settings-row">
+                <span data-i18n="settings_shaders">Пост-обработка (шейдеры)</span>
+                <label class="toggle-switch"><input type="checkbox" id="toggle-shaders"><span class="toggle-slider"></span></label>
+            </div>
+            <div class="settings-row">
+                <span data-i18n="settings_vfx">VHS/глитч-эффекты</span>
+                <label class="toggle-switch"><input type="checkbox" id="toggle-vfx"><span class="toggle-slider"></span></label>
+            </div>
+            <div class="settings-row">
+                <span data-i18n="settings_quickplay">Быстрая игра (тест)</span>
+                <label class="toggle-switch"><input type="checkbox" id="toggle-quickplay"><span class="toggle-slider"></span></label>
+            </div>
+        </div>
+
+        <div class="settings-section">
+            <h3 data-i18n="settings_sound">Звук</h3>
+            <div class="settings-row slider-row">
+                <span data-i18n="settings_master_volume">Общая громкость</span>
+                <input type="range" min="0" max="100" id="slider-master" class="settings-slider">
+            </div>
+            <div class="settings-row slider-row">
+                <span data-i18n="settings_scare_volume">Громкость скримеров</span>
+                <input type="range" min="0" max="100" id="slider-scare" class="settings-slider">
+            </div>
+            <div class="settings-row slider-row">
+                <span data-i18n="settings_ambient_volume">Фоновая музыка</span>
+                <input type="range" min="0" max="100" id="slider-ambient" class="settings-slider">
+            </div>
+        </div>
+
+        <div class="settings-section">
+            <h3 data-i18n="settings_language">Язык</h3>
+            <div class="segmented-control" id="language-control">
+                <button data-value="ru">Русский</button>
+                <button data-value="en">English</button>
+            </div>
+        </div>
+
+        <button id="btn-settings-back" class="menu-btn" data-i18n="settings_back">Назад</button>
+    </div>
+
+    <div id="pause-screen">
+        <h2 data-i18n="pause_title">ПАУЗА</h2>
+        <button id="btn-resume" data-i18n="pause_resume">Продолжить</button>
+        <button id="btn-pause-settings" data-i18n="pause_settings">Настройки</button>
+        <button id="btn-pause-exit" data-i18n="pause_exit">Выйти в меню</button>
+    </div>
+
+    <div id="game-over-screen">
+        <canvas id="jumpscare-canvas"></canvas>
+        <h2 data-i18n="gameover_title">ВАС НАШЛИ</h2>
+        <button id="btn-restart" style="z-index: 1;" data-i18n="gameover_restart">Попробовать снова</button>
+    </div>
+
+    <div id="win-screen">
+        <h2 data-i18n="win_title">ВЫ ДОЖИЛИ ДО УТРА</h2>
+        <p id="win-subtitle" style="font-size: 1.5rem; margin-top: 20px;" data-i18n="win_subtitle">Смена окончена.</p>
+        <button id="btn-restart-win" style="z-index: 1; margin-top: 30px;" data-i18n="win_restart">Играть заново</button>
+    </div>
+
+    <div id="loading-screen">
+        <div id="loading-title" data-i18n="loading_text">ЗАГРУЗКА...</div>
+        <div id="loading-bar-track"><div id="loading-bar-fill"></div></div>
+    </div>
+
+</body>
+</html>
